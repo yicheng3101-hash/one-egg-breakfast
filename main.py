@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""One Egg, One Legendary Breakfast -- make.fun entry.
+"""One Egg, One Legendary Breakfast -- make.fun entry (v2: the real one).
 
 A pure-stdlib (no third-party packages, no network) painterly renderer.
-It paints a 1024x1024 breakfast plate in warm morning window light: one
-lace-edged fried egg crowning a tall crispy potato-hash nest, its yolk
-broken into a glossy river that runs down the nest and pools on the plate,
-with buttered toast soldiers, blistered cherry tomatoes, chives and chilli
-crisp, steam rising, a linen napkin and a fork at the side. A small caption
-band at the bottom names the dish and what the kitchen already held.
+It paints a 1024x1024 kopitiam breakfast at 6:40 in the morning: one
+sunny-side-up egg, its yolk broken into a glossy river, over a heap of
+yesterday's rice fried with garlic and kecap manis, with a dollop of
+sambal and cucumber on the plate and a glass of kopi-o on the side. The
+caption band at the bottom names the time, the place and what the kitchen
+already held -- a breakfast someone actually ate, not an advert.
 
 Run:  python3 main.py [output-path]      (default: /output/entry.png)
 """
@@ -252,6 +252,17 @@ FONT = {
     'T': ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
     'U': ("10001", "10001", "10001", "10001", "10001", "10001", "01110"),
     'Y': ("10001", "10001", "01010", "00100", "00100", "00100", "00100"),
+    '0': ("01110", "10001", "10011", "10101", "11001", "10001", "01110"),
+    '1': ("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
+    '2': ("01110", "10001", "00001", "00110", "01000", "10000", "11111"),
+    '3': ("01110", "10001", "00001", "00110", "00001", "10001", "01110"),
+    '4': ("00010", "00110", "01010", "10010", "11111", "00010", "00010"),
+    '5': ("11111", "10000", "11110", "00001", "00001", "10001", "01110"),
+    '6': ("01110", "10000", "10000", "11110", "10001", "10001", "01110"),
+    '7': ("11111", "00001", "00010", "00100", "01000", "01000", "01000"),
+    '8': ("01110", "10001", "10001", "01110", "10001", "10001", "01110"),
+    '9': ("01110", "10001", "10001", "01111", "00001", "00001", "01110"),
+    ':': ("00000", "00100", "00000", "00000", "00000", "00100", "00000"),
     ',': ("00000", "00000", "00000", "00000", "00100", "00100", "01000"),
     '.': ("00000", "00000", "00000", "00000", "00000", "00100", "00100"),
     ' ': ("00000", "00000", "00000", "00000", "00000", "00000", "00000"),
@@ -300,233 +311,310 @@ def write_png(path, w, h, data):
 # ---------------------------------------------------------------- the painting
 
 def paint():
+    # ---- kopitiam wall: cream tiles above, wooden table below (y 150)
+    fill_rect(0, 0, W, 150, (233, 227, 205))
+    for tx in range(0, W, 86):
+        fill_rect(tx, 0, 2, 150, (196, 204, 182))
+    fill_rect(0, 74, W, 2, (196, 204, 182))
+    fill_rect(0, 138, W, 12, (148, 168, 138))  # sage dado band
+    # warm early-morning light from the left
+    soft_disc(260, 110, 620, (255, 216, 150), 0.09)
+    soft_disc(820, 60, 420, (255, 224, 172), 0.06)
+
     # ---- wooden table: warm vertical gradient + planks + grain
-    for y in range(CAPTION_TOP):
-        t = y / CAPTION_TOP
-        r = int(98 + (70 - 98) * t)
-        g = int(68 + (46 - 68) * t)
-        b = int(42 + (28 - 42) * t)
+    for y in range(150, CAPTION_TOP):
+        t = (y - 150) / (CAPTION_TOP - 150)
+        r = int(104 + (70 - 104) * t)
+        g = int(72 + (46 - 72) * t)
+        b = int(44 + (28 - 44) * t)
         span(y, 0, W - 1, (r, g, b))
-    # plank seams
-    for sy in (168, 418, 698):
+    for sy in (330, 580, 820):
         for x in range(0, W, 4):
             wob = int(2.0 * math.sin(x / 160.0 + sy))
             span(sy + wob, x, x + 3, (52, 34, 20))
-    # wood grain streaks
-    for _ in range(220):
+    for _ in range(200):
         gx = rng.randrange(0, W)
-        gy = rng.randrange(0, CAPTION_TOP)
+        gy = rng.randrange(150, CAPTION_TOP)
         gl = rng.randrange(40, 180)
         stroke(gx, gy, gx + gl, gy + rng.randrange(-3, 4), 2,
-               (112, 80, 50), 0.20)
-    # warm window light, upper left
-    soft_disc(300, 150, 650, (255, 214, 150), 0.10)
-    soft_disc(770, 90, 420, (255, 222, 170), 0.07)
+               (116, 84, 52), 0.20)
+    soft_disc(300, 200, 500, (255, 214, 150), 0.07)
 
     # ---- linen napkin, bottom left, under the plate
     poly(rot_rect(150, 830, 430, 300, -18), (233, 224, 200))
-    # folded edge: a lighter band across the napkin
     poly(rot_rect(120, 735, 380, 26, -18), (244, 236, 214))
     soft_disc(150, 700, 180, (255, 246, 226), 0.10)
 
-    # ---- fork, left of the plate (plate overlaps its right side)
-    poly(rot_rect(78, 640, 26, 300, 4), (168, 172, 178))
-    poly(rot_rect(78, 640, 12, 300, 4), (188, 192, 198))
+    # ---- fork, left of the plate
+    poly(rot_rect(78, 660, 26, 300, 4), (168, 172, 178))
+    poly(rot_rect(78, 660, 12, 300, 4), (188, 192, 198))
     for k in range(4):
         tx = 58 + k * 13
-        poly(rot_rect(tx, 480, 8, 78, 4), (176, 180, 186))
-    disc(78, 516, 16, (160, 164, 170))
+        poly(rot_rect(tx, 500, 8, 78, 4), (176, 180, 186))
+    disc(78, 536, 16, (160, 164, 170))
+
+    # ---- kopi-o glass, top right, on a saucer
+    vgrad_ellipse(855, 336, 96, 22, (240, 232, 210), (208, 196, 170))
+    ring(855, 336, 92, 20, (180, 168, 140), 0.45, 2)
+    # glass body: squat, wider at the top, sitting on the saucer
+    fill_poly_vgrad([(806, 186), (904, 186), (890, 332), (820, 332)],
+                    (82, 50, 22), (56, 30, 11))
+    # coffee surface seen from above
+    vgrad_ellipse(855, 188, 47, 10, (96, 58, 26), (70, 40, 16))
+    # condensed-milk layer, wavy top edge, inside the glass
+    milk_top = []
+    milk_bot = []
+    for k in range(13):
+        t = k / 12.0
+        x = 824 + t * 62
+        y = 292 + 6 * math.sin(t * 6.0)
+        milk_top.append((x, y))
+        milk_bot.append((x, 330))
+    fill_poly_vgrad(milk_top + milk_bot[::-1], (214, 172, 118),
+                    (178, 132, 82))
+    soft_disc(855, 310, 22, (232, 192, 138), 0.4)
+    # glass rim + highlight streak
+    stroke(806, 186, 904, 186, 3, (235, 228, 210), 0.85)
+    poly([(818, 196), (830, 196), (836, 326), (824, 326)],
+         (255, 240, 210), 0.16)
+    # steam off the kopi
+    for base_x, phase in ((842, 0.0), (866, 1.6)):
+        for k in range(8):
+            y = 176 - k * 11
+            x = int(base_x + 10 * math.sin(k * 0.7 + phase))
+            soft_disc(x, y, 10 + k, (255, 255, 255), 0.10)
 
     # ---- plate shadow + speckled stoneware plate
-    soft_disc(512, 592, 420, (30, 18, 8), 0.30)
-    vgrad_ellipse(512, 545, 405, 295, (220, 208, 184), (198, 184, 158))
-    vgrad_ellipse(512, 545, 372, 268, (248, 243, 229), (228, 219, 198))
-    ring(512, 545, 388, 281, (178, 164, 138), 0.55, 3)
-    ring(512, 545, 352, 252, (196, 184, 158), 0.40, 2)
+    soft_disc(512, 612, 420, (30, 18, 8), 0.32)
+    vgrad_ellipse(512, 580, 405, 285, (222, 210, 186), (200, 186, 160))
+    vgrad_ellipse(512, 580, 372, 258, (248, 243, 229), (228, 219, 198))
+    ring(512, 580, 388, 272, (178, 164, 138), 0.55, 3)
+    ring(512, 580, 352, 244, (196, 184, 158), 0.40, 2)
     for _ in range(600):
         sx = rng.randrange(140, 885)
-        sy = rng.randrange(280, 810)
-        if in_ellipse(sx, sy, 512, 545, 400, 290):
+        sy = rng.randrange(320, 840)
+        if in_ellipse(sx, sy, 512, 580, 400, 280):
             disc(sx, sy, 1, (150, 128, 96), 0.35)
-    soft_disc(330, 330, 200, (255, 255, 255), 0.10)
-    soft_disc(512, 560, 300, (60, 40, 18), 0.16)  # shadow under the food
+    soft_disc(330, 360, 200, (255, 255, 255), 0.10)
+    soft_disc(512, 590, 300, (60, 40, 18), 0.16)  # shadow under the food
 
-    # ---- toast soldiers leaning behind the nest
-    for (tcx, tcy, ang) in ((372, 315, -12), (448, 300, 3), (524, 312, 14)):
-        poly(rot_rect(tcx, tcy, 78, 226, ang), (150, 92, 32))
-        poly(rot_rect(tcx, tcy - 4, 64, 212, ang), (226, 178, 96))
-        for _ in range(9):
-            ox = rng.randrange(-24, 25)
-            oy = rng.randrange(-90, 80)
-            soft_disc(tcx + ox, tcy + oy, rng.randrange(6, 14),
-                      (150, 90, 40), 0.35)
-    soft_disc(448, 238, 26, (250, 228, 140), 0.55)  # melting butter
-
-    # ---- crispy potato-hash nest: stacked mound + shredded texture
-    vgrad_ellipse(512, 545, 300, 145, (204, 146, 64), (168, 112, 46))
-    vgrad_ellipse(512, 500, 270, 130, (212, 154, 70), (160, 104, 40))
-    vgrad_ellipse(512, 455, 215, 100, (220, 162, 76), (168, 110, 42))
-    palette = [(226, 178, 92), (210, 158, 70), (238, 196, 116),
-               (186, 128, 52), (160, 104, 40), (244, 206, 130),
-               (120, 74, 30), (140, 88, 36), (196, 140, 62)]
-    for _ in range(3200):
-        ang = rng.uniform(-0.6, 0.6)
-        ln = rng.randrange(5, 17)
-        cx = rng.randrange(230, 795)
-        cy = rng.randrange(360, 700)
-        if not in_ellipse(cx, cy, 512, 520, 300, 170):
+    # ---- fried-rice mound: yesterday's rice, garlic, kecap manis
+    vgrad_ellipse(512, 565, 295, 150, (206, 158, 88), (168, 118, 52))
+    vgrad_ellipse(512, 520, 250, 115, (216, 168, 96), (172, 122, 54))
+    # soy-glazed patches where the kecap pooled
+    soft_disc(420, 560, 70, (96, 58, 26), 0.28)
+    soft_disc(610, 600, 80, (104, 64, 28), 0.26)
+    soft_disc(512, 470, 60, (120, 78, 36), 0.20)
+    rice_palette = [(238, 214, 160), (238, 214, 160), (226, 182, 96),
+                    (226, 182, 96), (214, 166, 82), (160, 110, 52),
+                    (160, 110, 52), (96, 62, 28), (240, 200, 90),
+                    (244, 206, 130), (120, 74, 30)]
+    for _ in range(3400):
+        ang = rng.uniform(-0.55, 0.55)
+        ln = rng.randrange(5, 11)
+        cx = rng.randrange(225, 800)
+        cy = rng.randrange(390, 720)
+        if not in_ellipse(cx, cy, 512, 545, 300, 168):
             continue
         dx = int(ln * math.cos(ang))
         dy = int(ln * math.sin(ang))
         stroke(cx - dx // 2, cy - dy // 2, cx + dx // 2, cy + dy // 2,
-               rng.choice((3, 4, 4, 5)), rng.choice(palette))
-    # pale onion slivers
-    for _ in range(26):
+               rng.choice((3, 3, 4)), rng.choice(rice_palette))
+    # grains clump: a few tight triplets so the rice reads piled, not flat
+    for _ in range(140):
+        cx = rng.randrange(280, 745)
+        cy = rng.randrange(400, 700)
+        if not in_ellipse(cx, cy, 512, 545, 295, 160):
+            continue
+        c = rng.choice(rice_palette)
+        for (ox, oy) in ((0, 0), (5, 3), (-4, 4)):
+            stroke(cx + ox - 3, cy + oy, cx + ox + 3, cy + oy + 1, 3, c)
+    # spring onion + chilli flecks in the rice
+    for _ in range(70):
+        cx = rng.randrange(280, 745)
+        cy = rng.randrange(400, 700)
+        if in_ellipse(cx, cy, 512, 545, 295, 160):
+            if rng.random() < 0.6:
+                poly(rot_rect(cx, cy, 12, 4, rng.uniform(-40, 40)),
+                     (74, 150, 66))
+            else:
+                disc(cx, cy, rng.choice((2, 3)), (178, 52, 28))
+    # fried-shallot curls on top
+    for _ in range(60):
         cx = rng.randrange(300, 725)
-        cy = rng.randrange(380, 620)
-        if in_ellipse(cx, cy, 512, 500, 295, 160):
-            stroke(cx, cy, cx + rng.randrange(14, 30),
-                   cy + rng.randrange(-4, 5), 3, (240, 226, 190))
-    # dark crispy tips near the top rim
-    for _ in range(240):
-        cx = rng.randrange(320, 705)
-        cy = rng.randrange(340, 430)
-        if in_ellipse(cx, cy, 512, 440, 235, 115):
-            disc(cx, cy, rng.choice((2, 2, 3)), (96, 58, 22))
+        cy = rng.randrange(410, 620)
+        if in_ellipse(cx, cy, 512, 540, 280, 145):
+            ang = rng.uniform(0, 6.28)
+            stroke(cx, cy, cx + int(9 * math.cos(ang)),
+                   cy + int(9 * math.sin(ang)), 3,
+                   rng.choice([(150, 92, 36), (126, 72, 26), (176, 116, 52)]))
+    # kecap manis drizzle: two short dark glossy waves across the mound
+    for (y0, ph, x0, x1) in ((500, 0.0, 360, 560), (600, 2.2, 470, 680)):
+        prev = None
+        for x in range(x0, x1, 8):
+            y = int(y0 + 20 * math.sin(x / 55.0 + ph))
+            if prev is not None:
+                stroke(prev[0], prev[1], x, y, 3, (58, 32, 14), 0.6)
+                stroke(prev[0], prev[1] + 2, x, y + 2, 2,
+                       (150, 96, 44), 0.3)
+            prev = (x, y)
 
-    # ---- the nest's back wall rises behind the egg, so the egg sits IN it
-    vgrad_ellipse(512, 395, 195, 78, (226, 168, 80), (178, 118, 48))
-    for _ in range(350):
-        ang = rng.uniform(-0.6, 0.6)
-        ln = rng.randrange(5, 15)
+    # ---- the mound's back wall rises behind the egg, so the egg sits IN it
+    vgrad_ellipse(512, 425, 195, 76, (222, 172, 96), (176, 122, 52))
+    for _ in range(700):
+        ang = rng.uniform(-0.55, 0.55)
+        ln = rng.randrange(5, 10)
         cx = rng.randrange(330, 695)
-        cy = rng.randrange(330, 470)
-        if not in_ellipse(cx, cy, 512, 395, 195, 78):
+        cy = rng.randrange(350, 500)
+        if not in_ellipse(cx, cy, 512, 425, 195, 76):
             continue
         dx = int(ln * math.cos(ang))
         dy = int(ln * math.sin(ang))
         stroke(cx - dx // 2, cy - dy // 2, cx + dx // 2, cy + dy // 2,
-               rng.choice((3, 4)), rng.choice(palette))
+               rng.choice((3, 4)), rng.choice(rice_palette))
 
-    # ---- fried egg white: glossy irregular blob nestled in the nest
-    white = blob_pts(512, 415, 150, 84, seed=11, wob=0.11)
-    fill_poly_vgrad(white, (252, 244, 228), (232, 218, 190))
+    # ---- fried egg white: glossy irregular blob nestled in the rice
+    white = blob_pts(512, 470, 168, 96, seed=11, wob=0.11)
+    fill_poly_vgrad(white, (252, 244, 228), (230, 216, 188))
     # lace-crisped brown edge + gloss
     for k in range(72):
         x, y = white[k]
         if rng.random() < 0.75:
             disc(int(x), int(y), rng.choice((2, 3, 3)),
                  (150, 96, 44), 0.55)
-    soft_disc(455, 382, 60, (255, 255, 255), 0.18)
-    soft_disc(585, 450, 50, (214, 180, 130), 0.20)
+    soft_disc(448, 432, 62, (255, 255, 255), 0.18)
+    soft_disc(592, 505, 52, (214, 180, 130), 0.20)
 
     # ---- the yolk: glossy dome, sunk into the white
-    soft_disc(512, 410, 62, (180, 140, 80), 0.18)  # yolk's soft shadow
-    radial_disc(512, 392, 92, 60, (255, 198, 60), (230, 130, 18))
-    soft_disc(502, 382, 42, (255, 218, 105), 0.40)
-    soft_disc(480, 360, 20, (255, 255, 255), 0.80)
-    soft_disc(484, 364, 9, (255, 255, 255), 0.90)
-    soft_disc(544, 410, 9, (255, 244, 180), 0.45)
-    ring(512, 392, 89, 57, (198, 102, 12), 0.28, 3)
+    soft_disc(508, 462, 58, (180, 140, 80), 0.18)  # yolk's soft shadow
+    radial_disc(506, 446, 82, 54, (255, 204, 66), (226, 126, 14))
+    soft_disc(494, 434, 48, (255, 222, 112), 0.45)
+    soft_disc(474, 414, 18, (255, 255, 255), 0.85)
+    soft_disc(478, 418, 8, (255, 255, 255), 0.95)
+    soft_disc(538, 464, 8, (255, 244, 180), 0.45)
+    # bright liquid rim along the yolk's lower edge
+    for k in range(9):
+        th = math.pi * (0.15 + 0.7 * k / 8.0)
+        disc(int(506 + 76 * math.cos(th)), int(446 + 48 * math.sin(th)),
+             3, (255, 226, 130), 0.5)
+    ring(506, 446, 79, 51, (198, 102, 12), 0.28, 3)
 
-    # ---- chilli-crisp oil sheen around the yolk
-    for k in range(26):
+    # ---- fried-shallot flakes around the yolk
+    for k in range(18):
         th = rng.uniform(0, 6.28)
-        ex = int(512 + 104 * math.cos(th))
-        ey = int(392 + 68 * math.sin(th))
-        disc(ex, ey, rng.choice((3, 4, 5)), (122, 28, 12), 0.85)
-        disc(ex + 2, ey - 1, 2, (206, 96, 32), 0.9)
+        ex = int(506 + 94 * math.cos(th))
+        ey = int(446 + 62 * math.sin(th))
+        disc(ex, ey, rng.choice((3, 4)), (150, 92, 36), 0.85)
+        disc(ex + 2, ey - 1, 2, (206, 150, 70), 0.9)
 
-    # ---- yolk river: one wavy tapered ribbon down the nest, then a pool
+    # ---- yolk river: one wavy tapered ribbon down the rice, then a pool
     left = []
     right = []
-    for k in range(21):
-        t = k / 20.0
-        y = 448 + t * 200
-        xc = 512 + 7 * math.sin(t * 5.2) - 4 * t
-        half = 24 + 6 * t + 3 * math.sin(t * 9.0 + 1.0)
+    for k in range(25):
+        t = k / 24.0
+        y = 492 + t * 196
+        xc = 512 + 22 * math.sin(t * 4.6) - 6 * t
+        half = 18 + 12 * t + 6 * math.sin(t * 8.0 + 1.0)
         left.append((xc - half, y))
         right.append((xc + half, y))
     fill_poly_vgrad(left + right[::-1], (250, 182, 32), (232, 138, 14))
-    # one soft sheen along the ribbon, not beads
-    soft_disc(505, 490, 13, (255, 226, 130), 0.30)
-    soft_disc(514, 560, 13, (255, 226, 130), 0.30)
-    soft_disc(506, 620, 13, (255, 226, 130), 0.30)
+    # soft sheen along the ribbon + a bright edge on its left side
+    soft_disc(505, 540, 13, (255, 226, 130), 0.30)
+    soft_disc(514, 610, 13, (255, 226, 130), 0.30)
+    soft_disc(506, 660, 13, (255, 226, 130), 0.30)
+    for k in range(20):
+        t = k / 19.0
+        y = int(494 + t * 192)
+        x = int(512 + 22 * math.sin(t * 4.6) - 6 * t
+                - (18 + 12 * t + 6 * math.sin(t * 8.0 + 1.0)) + 3)
+        disc(x, y, 2, (255, 236, 150), 0.55)
     # the pool on the plate
-    radial_disc(510, 672, 84, 24, (252, 190, 40), (228, 128, 12))
-    soft_disc(488, 664, 26, (255, 240, 150), 0.70)
-    soft_disc(498, 666, 12, (255, 255, 255), 0.80)
+    radial_disc(510, 712, 84, 24, (252, 190, 40), (228, 128, 12))
+    soft_disc(488, 704, 26, (255, 240, 150), 0.70)
+    soft_disc(498, 706, 12, (255, 255, 255), 0.80)
 
-    # ---- shreds tucked over the white's rim, so the egg sits IN the nest
+    # ---- grains tucked over the white's rim, so the egg sits IN the rice
     for _ in range(90):
         th = rng.uniform(0, 6.28)
-        ex = int(512 + 148 * math.cos(th))
-        ey = int(415 + 82 * math.sin(th))
-        ang = rng.uniform(-0.6, 0.6)
-        ln = rng.randrange(8, 17)
+        ex = int(512 + 166 * math.cos(th))
+        ey = int(470 + 94 * math.sin(th))
+        ang = rng.uniform(-0.55, 0.55)
+        ln = rng.randrange(8, 12)
         dx = int(ln * math.cos(ang))
         dy = int(ln * math.sin(ang))
         stroke(ex - dx // 2, ey - dy // 2, ex + dx // 2, ey + dy // 2,
-               rng.choice((3, 4)), rng.choice(palette))
+               rng.choice((3, 4)), rng.choice(rice_palette))
+
+    # grains spilled at the mound's base edge, onto the plate
+    for _ in range(120):
+        th = rng.uniform(0, 6.28)
+        ex = int(512 + rng.uniform(292, 330) * math.cos(th))
+        ey = int(565 + rng.uniform(146, 168) * math.sin(th))
+        if 300 < ey < 760:
+            stroke(ex - 4, ey, ex + 4, ey + 1, 3,
+                   rng.choice(rice_palette))
 
     # warm morning light falling on the mound's upper slope
-    soft_disc(400, 430, 130, (255, 220, 150), 0.10)
+    soft_disc(400, 470, 130, (255, 220, 150), 0.10)
 
-    # ---- blistered cherry tomatoes on the plate
-    for (tcx, tcy, tr) in ((798, 585, 54), (228, 610, 46)):
-        radial_disc(tcx, tcy, tr, tr, (238, 84, 52), (158, 26, 14))
-        soft_disc(tcx - tr // 3, tcy - tr // 3, tr // 2,
-                  (255, 150, 110), 0.45)
-        soft_disc(tcx - tr // 3, tcy - tr // 3, tr // 5,
-                  (255, 255, 255), 0.85)
-        for _ in range(6):
-            bx = tcx + rng.randrange(-tr // 2, tr // 2)
-            by = tcy + rng.randrange(-tr // 2, tr // 2)
-            disc(bx, by, rng.choice((3, 4)), (96, 20, 10), 0.7)
-        disc(tcx, tcy - tr + 6, 5, (70, 40, 16))
+    # ---- sambal dollop on the plate, right: irregular blob, glossy
+    sambal = blob_pts(795, 655, 56, 32, seed=23, wob=0.16)
+    fill_poly_vgrad(sambal, (222, 66, 36), (140, 24, 12))
+    soft_disc(795, 655, 66, (255, 170, 80), 0.14)  # chilli-oil halo
+    soft_disc(778, 642, 16, (255, 140, 90), 0.55)
+    soft_disc(782, 645, 7, (255, 255, 255), 0.60)
+    for _ in range(10):
+        bx = 795 + rng.randrange(-34, 35)
+        by = 655 + rng.randrange(-18, 19)
+        disc(bx, by, 2, (96, 16, 8), 0.7)
 
-    # ---- chives scattered over egg, nest and plate
+    # ---- cucumber slices on the plate, left
+    for (ccx, ccy, cr) in ((245, 668, 36), (300, 698, 32)):
+        disc(ccx, ccy, cr, (46, 110, 52))
+        disc(ccx, ccy, cr - 5, (190, 222, 170))
+        disc(ccx, ccy, cr - 12, (222, 240, 202))
+        for k in range(6):
+            th = 2.0 * math.pi * k / 6
+            disc(int(ccx + (cr - 18) * math.cos(th)),
+                 int(ccy + (cr - 18) * math.sin(th)), 2,
+                 (246, 250, 230), 0.9)
+        soft_disc(ccx - cr // 3, ccy - cr // 3, cr // 2,
+                  (255, 255, 255), 0.30)
+
+    # ---- spring onion scattered over egg, rice and plate
     for _ in range(28):
         if rng.random() < 0.5:
             cx = rng.randrange(380, 645)
-            cy = rng.randrange(345, 485)
-            ok = in_ellipse(cx, cy, 512, 415, 135, 72)
+            cy = rng.randrange(395, 540)
+            ok = in_ellipse(cx, cy, 512, 470, 150, 80)
         elif rng.random() < 0.6:
             cx = rng.randrange(330, 695)
-            cy = rng.randrange(360, 560)
-            ok = in_ellipse(cx, cy, 512, 500, 290, 150)
+            cy = rng.randrange(400, 600)
+            ok = in_ellipse(cx, cy, 512, 545, 290, 150)
         else:
             cx = rng.randrange(320, 705)
-            cy = rng.randrange(560, 700)
-            ok = in_ellipse(cx, cy, 512, 545, 380, 270)
+            cy = rng.randrange(600, 730)
+            ok = in_ellipse(cx, cy, 512, 580, 380, 260)
         if ok:
             poly(rot_rect(cx, cy, 15, 5, rng.uniform(-40, 40)),
                  (52, 124, 58))
             poly(rot_rect(cx, cy - 1, 9, 2, rng.uniform(-40, 40)),
                  (96, 160, 80))
 
-    # ---- salt flakes
-    for _ in range(36):
-        cx = rng.randrange(380, 645)
-        cy = rng.randrange(345, 485)
-        if in_ellipse(cx, cy, 512, 415, 135, 72):
-            disc(cx, cy, 2, (255, 255, 255), 0.75)
+    # ---- steam rising off the hot rice: three thin wisps
+    for base_x, phase in ((470, 0.0), (525, 1.8), (580, 3.6)):
+        for k in range(12):
+            y = 380 - k * 15
+            x = int(base_x + 14 * math.sin(k * 0.6 + phase) + k * 1.5)
+            soft_disc(x, y, 11 + k * 1.6, (255, 255, 255),
+                      0.10 + 0.06 * math.sin(k * 0.5 + 0.4))
 
-    # ---- steam rising off the hot plate
-    for base_x, phase in ((440, 0.0), (490, 1.3), (535, 2.6),
-                          (585, 4.0), (625, 5.2)):
-        for k in range(15):
-            y = 285 - k * 14
-            x = int(base_x + 18 * math.sin(k * 0.55 + phase) + k * 1.5)
-            soft_disc(x, y, 16 + k * 2.0, (255, 255, 255),
-                      0.14 + 0.09 * math.sin(k * 0.5 + 0.4))
-
-    # ---- caption band: the dish, and what the kitchen already held
+    # ---- caption band: the time, the place, and what the kitchen held
     fill_rect(0, CAPTION_TOP, W, H - CAPTION_TOP, (243, 236, 220))
     fill_rect(0, CAPTION_TOP, W, 2, (120, 88, 52))
-    draw_text(512, 960, "ONE EGG, ONE LEGENDARY BREAKFAST", 3, (74, 48, 26))
+    draw_text(512, 960, "6:40 AM, KOPITIAM TABLE 3", 3, (74, 48, 26))
     draw_text(512, 988,
-              "ONE POTATO, HALF AN ONION, STALE BREAD. THE YOLK DOES THE REST.",
+              "ONE EGG, COLD RICE, KECAP MANIS.",
               2, (112, 82, 52))
 
     # ---- grain + vignette

@@ -8,22 +8,29 @@ Entry for the [One Egg, One Legendary Breakfast](https://make.fun/bounty/u-mfnak
 
 ## The dish
 
-One egg, stretched as far as a kitchen will let it go: a lace-edged fried
-egg crowns a tall crispy potato-hash nest — one potato, half an onion,
-shredded and fried golden — and its yolk is broken into a glossy river
-that runs down the nest and pools on the plate. Buttered toast soldiers
-from two stale slices lean behind it, blistered cherry tomatoes and
-chives and chilli crisp finish the plate, and steam rises in warm morning
-window light. Nothing was bought for this breakfast; the yolk does the
+6:40 in the morning, kopitiam table 3. One egg, sunny-side up, its yolk
+broken into a glossy river over a heap of yesterday's rice fried with
+garlic and kecap manis — cold rice, the way nasi goreng is supposed to
+start — with a dollop of sambal and cucumber on the plate and a glass of
+kopi-o on the side. Nothing was bought for this breakfast; the rice was
+already in the fridge, the egg was the last one, and the yolk does the
 rest.
 
 ## How it works
 
 `main.py` is a pure-stdlib Python program — no third-party packages, no
 network, no image files. It paints the plate pixel by pixel (layered
-gradients, a shredded-hash texture of 2,600 strokes, a radial-gradient
-yolk with specular highlights, soft steam, film grain and a vignette) and
-writes one 1024x1024 PNG:
+gradients, a fried-rice texture of 3,400 grain strokes plus clumps and
+spilled grains, a radial-gradient yolk with specular highlights and a
+liquid rim, a wavy yolk river and pool, sambal, cucumber, a kopi-o glass
+on a saucer, soft steam, film grain and a vignette) and writes one
+1024x1024 PNG. The caption band names the time, the place and what the
+kitchen already held:
+
+```
+6:40 AM, KOPITIAM TABLE 3
+ONE EGG, COLD RICE, KECAP MANIS.
+```
 
 ```sh
 python3 main.py [output-path]   # default: /output/entry.png
